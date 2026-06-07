@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""
-PyPortScan - A Multi-threaded Port Scanner
-Author: Sanjar
-Description: Scans TCP ports on a target, detects services/banners,
-             supports threading for speed, and exports results.
-"""
+
 
 import socket
 import argparse
@@ -15,9 +10,7 @@ import os
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# ─────────────────────────────────────────────
-# SECTION 1: Common port → service name mapping
-# ─────────────────────────────────────────────
+
 COMMON_SERVICES = {
     21: "FTP",        22: "SSH",         23: "Telnet",
     25: "SMTP",       53: "DNS",         80: "HTTP",
@@ -27,10 +20,7 @@ COMMON_SERVICES = {
     8443: "HTTPS-Alt", 27017: "MongoDB"
 }
 
-# ─────────────────────────────────────────────
-# SECTION 2: Banner grabbing
-# Tries to read the first bytes a service sends
-# ─────────────────────────────────────────────
+
 def grab_banner(ip, port, timeout=2):
     """
     Connect to the port and read any data the service sends immediately.
@@ -50,10 +40,7 @@ def grab_banner(ip, port, timeout=2):
         return None
 
 
-# ─────────────────────────────────────────────
-# SECTION 3: Single port scan
-# Core logic — tries to connect to one port
-# ─────────────────────────────────────────────
+
 def scan_port(ip, port, grab_banners=True):
     """
     Attempt a TCP connection to ip:port.
@@ -78,10 +65,6 @@ def scan_port(ip, port, grab_banners=True):
     return None
 
 
-# ─────────────────────────────────────────────
-# SECTION 4: Multi-threaded scan engine
-# Runs many port checks in parallel for speed
-# ─────────────────────────────────────────────
 def run_scan(ip, ports, threads=100, grab_banners=True):
     """
     Uses ThreadPoolExecutor to scan multiple ports at the same time.
@@ -109,10 +92,6 @@ def run_scan(ip, ports, threads=100, grab_banners=True):
     return sorted(open_ports, key=lambda x: x["port"])
 
 
-# ─────────────────────────────────────────────
-# SECTION 5: Export results
-# Saves scan output to txt or json file
-# ─────────────────────────────────────────────
 def export_results(target, results, fmt="txt"):
     """
     Saves results to disk.
@@ -146,10 +125,6 @@ def export_results(target, results, fmt="txt"):
     return filename
 
 
-# ─────────────────────────────────────────────
-# SECTION 6: Port range parser
-# Handles formats like "80", "1-1000", "top100"
-# ─────────────────────────────────────────────
 TOP_100_PORTS = [
     21, 22, 23, 25, 53, 80, 110, 111, 135, 139, 143, 443, 445,
     993, 995, 1723, 3306, 3389, 5900, 8080, 8443, 8888, 27017,
@@ -169,9 +144,6 @@ def parse_ports(port_arg):
         return [int(p) for p in port_arg.split(",")]
 
 
-# ─────────────────────────────────────────────
-# SECTION 7: Resolve hostname to IP
-# ─────────────────────────────────────────────
 def resolve_target(target):
     """Convert a hostname like 'scanme.nmap.org' to an IP address."""
     try:
@@ -184,9 +156,6 @@ def resolve_target(target):
         sys.exit(1)
 
 
-# ─────────────────────────────────────────────
-# SECTION 8: Interactive menu mode
-# ─────────────────────────────────────────────
 def menu_mode():
     """Simple text menu for users who prefer not to use CLI flags."""
     print("\n" + "=" * 50)
@@ -231,10 +200,6 @@ def menu_mode():
         export_results(target, results, fmt=export)
 
 
-# ─────────────────────────────────────────────
-# SECTION 9: CLI argument mode
-# For scripting and automation
-# ─────────────────────────────────────────────
 def cli_mode():
     parser = argparse.ArgumentParser(
         description="PyPortScan — Multi-threaded TCP Port Scanner",
@@ -263,10 +228,6 @@ def cli_mode():
         export_results(args.target, results, fmt=args.export)
 
 
-# ─────────────────────────────────────────────
-# SECTION 10: Entry point
-# Decides which mode to launch
-# ─────────────────────────────────────────────
 if __name__ == "__main__":
     print("""
   ██████╗ ██╗   ██╗██████╗  ██████╗ ██████╗ ████████╗███████╗ ██████╗ █████╗ ███╗  ██╗
@@ -278,8 +239,7 @@ if __name__ == "__main__":
   Multi-threaded TCP Port Scanner | For authorized use only
     """)
 
-    # If arguments are passed → CLI mode, otherwise → interactive menu
-    if len(sys.argv) > 1:
+  if len(sys.argv) > 1:
         cli_mode()
     else:
         menu_mode()
